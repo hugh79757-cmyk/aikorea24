@@ -300,7 +300,9 @@ def api(path, method="GET", body=None):
 def _api_once(path, method="GET", body=None):
     req = urllib.request.Request(BASE + path, method=method)
     req.add_header("Authorization", "Bearer " + os.environ["EMDASH_PAT"])
-    req.add_header("User-Agent", "curl/8.7.1")
+    # Cloudflare가 curl UA를 봇으로 차단(403) — 미디어 업로더와 동일한 브라우저 UA 사용
+    req.add_header("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+                                 "(KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36")
     if method in ("POST", "PUT", "DELETE", "PATCH"):
         req.add_header("X-EmDash-Request", "1")
         req.add_header("Origin", BASE)

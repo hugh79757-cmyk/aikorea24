@@ -285,6 +285,17 @@ def build_markdown(week_start, week_end, top10, n_models, as_of, prev=None):
     L.append("‘상위10 비중’은 이 표에 들어온 10개 모델의 토큰 합계를 100으로 놓은 비율입니다. "
              "전체 시장 점유율이 아니라 상위권 안에서의 비중입니다.")
     L.append("")
+    # 실측 수치 보강(2026-11-30): 요약 없이 원본 집계값을 그대로 쓴다. 게이트 최소 분량도 이 사실로 채운다.
+    top_sum = sum(r["total_tokens"] for r in top10) or 1
+    L.append("상위 10개 모델의 7일 토큰 합계는 정확히 %s개이며, 1위 모델이 그중 %.1f%%를 차지합니다."
+             % (format(top_sum, ","), first["total_tokens"] * 100.0 / top_sum))
+    free_first = next((r for r in top10 if r["is_free"]), None)
+    if free_first:
+        L.append("%d위 무료 변형 %s의 토큰은 %s개(상위 10개 합계의 %.1f%%)입니다."
+                 % (free_first["rank"], free_first["model_permaslug"],
+                    format(free_first["total_tokens"], ","),
+                    free_first["total_tokens"] * 100.0 / top_sum))
+    L.append("")
     L.append("집계 방법: OpenRouter Data API(rankings-daily)로 %d월 %d일~%d일(UTC) 일별 상위 모델의 토큰 수를 "
              "합산했습니다. 날짜가 붙은 변형은 OpenRouter 표기를 그대로 따랐고, 상위 50위 밖 모델의 합산 항목(other)은 "
              "순위에서 제외했습니다. 집계 대상은 %d개 모델 변형입니다."

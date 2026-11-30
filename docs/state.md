@@ -1,3 +1,108 @@
+## 2026-11-30 11:48 KST — AIK24-OR-WEEKLY-FIX-01 일요일 주간 리포트 발행 장애 수정·재발행
+
+한 일: 11-29(일) `kr.aikorea24.openrouter-weekly`가 `게이트 미달(본문 2,892자<3,000)`과 `EmDash draft create http=403`으로 발행하지 못한 두 오류를 수정하고 11-22~28 주차 글을 재발행했다. 수정 파일은 2개뿐이며 다른 세션 WIP는 건드리지 않았다.
+
+### [PRODUCTION CODE] 수정 2건
+- `scripts/emdash04_migrate.py:303` — `User-Agent: curl/8.7.1` → `scripts/emdash_media_upload.py:20-21`과 동일한 브라우저 UA(Chrome/155). Cloudflare가 curl UA를 봇으로 차단(403)하던 경로. GET/POST/PUT/publish가 모두 이 `api()`를 경유한다.
+- `scripts/openrouter_weekly_ranking.py:285-287` 뒤 — `build_markdown()`에 실측 사실 2문장 추가(additive). 상위 10개 토큰 정확 합계 `182,445,023,175,108`개와 1위 비중 49.7%, 9위 무료 변형 `4,308,926,701,520`개(2.4%). 값은 집계 JSON에서 계산하며 다른 주차에서도 동일 규칙으로 생성된다. 추측·반복 문장 없음.
+
+### 결과 (검증 근거)
+- [검증됨] 기준선 테스트: 수정 전 `.venv/bin/python -m pytest -q -k "emdash or openrouter or weekly"` = 63 passed / 1,151 deselected. 수정 후 동일 명령 63 passed, 타깃 5파일 38 passed(38 = emdash_publish 10 + emdash_only 4 + media_url_health 7 + md_to_pt_tables 10 + blog_gate_flow 7). 테스트 코드 수정 0건.
+- [검증됨] UA 수정 실측: 패치 후 `api("/_emdash/api/content/posts?limit=1","GET")` = 200 / items 1. 수정 전 동일 요청은 403 + `server: cloudflare`.
+- [검증됨] 게이트: 기존 JSON으로 로컬 재현 시 2,892자·issue 1건이었으나 패치 후 3,068자·issue 0건(`repair_markdown` 변경 0).
+- [검증됨] 재발행: `.venv/bin/python scripts/openrouter_weekly_ranking.py --start-date 2026-11-22 --end-date 2026-11-28` → `조회 행수: 357`, `게이트: 통과`, draft id `01M8N5HGXZMJXE13EXCS4HETTK`, `✅ 발행 완료`, exit 0.
+- [검증됨] 라이브: `https://emdash.aikorea24.kr/posts/주간-openrouter-토큰-랭킹-11월-22일28일` = 200 / 44,456B. HTML에서 `<h1>` 1개, `## 마무리` H2 1개, 표 1개, `182,445,023,175,108` 1회, `4,308,926,701,520` 1회, 내부 용어(firecrawl/.env.common/launchd) 0회.
+- [검증됨] 상태·중복: EmDash API `status=published`, `publishedAt=2026-11-30T02:47:03`. D1 `ec_posts` 조회 = 동일 slug 1행, status `published`. API 최신 100건에서 동일 slug 1건(중복 없음).
+- [검증됨] 발행 본문 사본 `scripts/logs/주간-openrouter-토큰-랭킹-11월-22일28일_draft.md`(3,068자) 저장. 재실행 전 원본 JSON은 `/tmp/openrouter_weekly_2026-11-22.json.bak`에 백업.
+
+### [부분검증]
+- 퍼센트 인코딩한 한글 slug URL은 404, 한글 원문 URL은 200이었다. 발행 자체의 문제가 아니라 공개 라우트의 인코딩 처리 차이로 보이나, 원인 코드는 확인하지 않았다.
+- 재조회로 JSON의 `as_of`가 `2026-11-29T02:00:07Z` → `2026-11-30T02:46:26Z`로 갱신됐다. Top 10·행수(357)는 동일하며 원본은 /tmp 백업에 보존.
+
+### [검증불가]
+- 브라우저 UA가 Cloudflare에서 언제부터 차단됐는지(WAF 규칙 변경 시점)는 미확인. 복구 계획: Cloudflare 봇 이벤트 로그 대조.
+
+잔존 위험:
+1. 같은 curl UA가 `emdash13_repair.py:40`·`emdash02_urlmap.py:46`·`emdash08_schema.py:38`·`emdash02_measure.py:82`에 남아 있어 해당 진입점은 계속 403일 가능성(이번 작업 범위 밖).
+2. `api()`는 403을 재시도하지 않는다(500/0만 재시도). 규칙이 강화되면 즉시 실패한다.
+3. `get_post()` 실패를 "글 없음"으로 처리해 `upsert_post`가 새 글을 만들 수 있다 — UA 장애 재발 시 중복 위험.
+4. JSON 재조회 경로가 없어 주간 재실행은 항상 OpenRouter API를 호출한다(네트워크 의존).
+5. 11-15~21 주차 글은 11-24에 수동 게시된 이력이 저장소에 없어, 자동 게시 경로가 그 주에 왜 실패했는지 설명할 수 없다.
+
+다음 행동:
+1. 다음 일요일(12-06) 09:00 자동 발행 로그에서 `게이트: 통과` → `✅ 발행 완료` 확인.
+2. curl UA가 남은 4개 EmDash 스크립트의 동일 패치 여부 결정(별도 지시).
+3. git push는 승인 대기 — 이번 작업은 로컬 커밋만 수행.
+
+---
+
+## 2026-11-30 11:40 KST — AIK24-SUNCHECK-01 4영역 일요일 발행 점검 (브리핑·이메일·블로그·무료 LLM)
+
+한 일: 대표님 요청("브리핑/이메일발송/블로그/무료llm 사용량 - 일요일 발행 모두 문제 없는지")으로 2026-11-29(일)·11-30(월) 실행을 읽기 전용으로 점검. 스캐줄러(launchd), 로그, Git/D1 상태, 라이브 HTTP, 기존 스크립트 산출물을 교차 확인. 발송·발행·배포·코드 수정은 하지 않음(이 기록만 추가).
+
+### [검증됨] 영역별 판정과 근거
+
+1. 브리핑 — 정상
+   - `kr.aikorea24.pipeline-runner` LastExitStatus=0. `scripts/pipeline_runner.log`에서 11-29 `브리핑 id=396 저장 (date=2026-11-29-1)` + 아이템 3개, 11-30 `id=397 (2026-11-30-1)` + 3개.
+   - 라이브 `https://aikorea24.kr/briefing/2026-11-29-1/` = 200/13,763B, `item-1/2/3` 각 1회. 11-30판 = 200/14,075B. 브라우저 UA 필요(기본 curl은 Cloudflare 403).
+   - `scripts/briefing_dedup.json`의 미커밋 변경은 11-24~30 일일 append + retention trim. HEAD 대비 제거 6일자/추가 7일자/공통 날짜 내용변경 0건. 현재 briefings=29, articles=87.
+
+2. 이메일발송 — 정상(범위 한정)
+   - 11-29 07:01:50 `Brevo 구독자 14명 → 테스트 3건 필터 → 개별 발송 11명 → HTTP 201`, Message ID `<202611290001.15181976865@...>`. 11-30도 11명 HTTP 201. Message ID 연속 15일(11-16~11-30), 로그 `📧 Message ID:` 54건 = `Brevo 구독자` 조회 54건(1:1).
+   - Brevo 401(미등록 IPv6)은 과거 5건, 마지막 2026-10-10. `.env`의 IPv4 강제 조치 이후 11-29/30 로그에 401 0건.
+   - 강좌 이메일(Phase 19)은 plist 미설치·day0 hook 미구현으로 의도적 미활성. 주간 다이제스트 메일 파이프라인은 존재하지 않음(주간 3잡 모두 메일 발송 코드 0건).
+
+3. 블로그 — 문제 있음(진행 중)
+   - 11-29 `kr.aikorea24.blog-draft` 2회 실행(KST 09:30·22:15). 생성 6건 중 게이트 보류 2건(사유: 참고자료 링크 누락 1 / 본문 2,904자<3,000), EmDash 발행 시도 4건 → 성공 0건. 11-30 09:30 회차도 시도 2건 → 성공 0건 (`성공 0 / 전체 2`).
+   - 실패 6건 모두 `EmDash create 실패 http=403` + `❌ EmDash 발행 실패 (글 유실 — 폴백 없음)`. EmDash D1 최신 발행일은 2026-11-28(3건), 11-29=0건, 11-30=0건(최신 100건 집계).
+   - 원인 재현: `scripts/emdash04_migrate.py:303`의 `User-Agent: curl/8.7.1`로 GET `/_emdash/api/content/posts` → 403, `server: cloudflare`, `cf-ray: a6267281d9f6211b-BKK`, 본문 Cloudflare HTML. 동일 요청을 브라우저 UA로 바꾸면 200 + JSON. 즉 Cloudflare 봇 차단이 앱 앞단에서 요청을 막음.
+   - 주간 OpenRouter 랭킹(`kr.aikorea24.openrouter-weekly`, 일 09:00)도 11-29에 실행되어 JSON(357행·58모델·1위 deepseek 90.6조)은 생성했으나 `게이트 미달 1건 → 본문 2,892자 (최소 3,000)` + draft create 403 3회 → 게시 실패. 직전 주(11-22)도 게이트 미달로 초안 유지 → 2주 연속 미발행.
+
+4. 무료 LLM 사용량·자동화 — 일부 문제
+   - 카탈로그 11-29/11-30 각 26건(openrouter 10 + kilo 12 + zen 4 + nvidia 0), `failed_providers {}`, 429 0건(5개 관련 로그 전수). `model_diff_2026-11-29.json` added/removed/changed 0/0/0.
+   - `free-model-eval-auto`는 11-28·11-29 "발행된 브리핑에 무료 모델 항목 없다 → 평가 대기 0건"으로 정책상 SKIP. 마지막 실측은 11-27 `seaglass-alpha-free 10/12(미응답 2 제외)`, 발행+브리핑 역링크 완료. 리더보드 40행, 캐시 mtime 11-27 08:57:25. 신규 하네스는 만들지 않음(AIK24-PREFLIGHT-01 준수).
+   - `verify-models` 11-30 09:31: 대상 21건 중 PASS 16·일시실패 5·중단 0. 라이브 free-models 페이지는 브라우저 UA로 200/53,133B, `hy4-flash` 5회·`12/12` 4회·`10/12` 1회 반영 확인.
+   - 11-29 10:00 free-model-pipe은 `EmDash upsert 실패 http=403` → 리스트 페이지 갱신 실패(직전 성공 11-28). 11-30 08:30 eval-auto 틱 흔적 없음(`free-model-eval-auto.log` 최종 11-29 08:30, launchd last exit `(never exited)`). 당일 브리핑이 09:01 저장이라 평가 대상은 없었음.
+
+### [부분검증]
+
+- EmDash 403의 POST 경로까지 동일 원인이라고 단정하지 않음. 재현은 인증된 GET에서만 수행, 실제 POST 재발행 테스트는 쓰기 작업이라 미실시.
+- 11-29 free-models 리스트 실패는 10-24~11-02에도 반복 recorded된 증상이라, 11-29 단발 원인을 특정하지 못함. 현재(11-30) 브라우저 UA GET은 200.
+- 11-30 10:00 페이지 잡은 조사 시점(09:33 +07)에 미도래. 검증 캐시 25→16 축소 영향은 다음 실행 결과로 확인 필요.
+- 이메일 구독자 14→테스트 3 필터→11명은 로그 기재값. Brevo API로 라이브 재조회하지 않음.
+
+### [검증불가]
+
+- 브리핑 id=396/397의 D1 원본 행 직접 SELECT 미실행(읽기 예산 가드 경유 필요). 복구: `env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler d1 execute aikorea24-db --profile hugh79757 --command "SELECT id,date,status FROM briefings WHERE id IN (396,397)"`.
+- Cloudflare가 11-29부터 `curl/8.7.1` UA를 차단한 정확한 규칙 변경 시점. 복구: WAF/봇 이벤트 로그 확인 후 UA 교체 + 소량 재발행 실측(별도 지시 필요).
+- EmDash D1에서 주간 랭킹 초안의 실제 게시 여부 직접 조회 미실시. 복구: posts에서 slug `주간-openrouter-토큰-랭킹-11월-22일28일` 조회.
+
+잔존 위험:
+1. EmDash 발행 경로가 11-29 09:38 이후 계속 막혀 있음 — 복구 전까지 신규 블로그 글 0건/일 지속, 생성분 6건은 "글 유실 — 폴백 없음"으로 로컬 md 외에는 복구 경로 없음.
+2. 주간 랭킹 2주 연속 미발행(게이트 3,000자 미달 + 403). 게이트 기준과 UA 문제가 각각 남아 있음.
+3. 브리핑 신선 후보 1건(<3건)이 11-29·11-30 연속 → 폴백 기사 의존. 11-29 Gemini 무료 티어 429 1건은 폴백으로 처리됨.
+4. `briefing_dedup.json` 미커밋 상태 — worktree 정리 시 로컬 dedup 이력 소실 위험.
+5. free-model CLI 후보 중 11건 `No cookie auth credentials found`, eval 큐 `awaiting_briefing` 8건(최장 11-08 관측) 체류.
+6. 기본 UA 모니터링은 Cloudflare 403을 장애로 오탐 가능(브라우저 UA 사용 필요).
+
+다음 행동:
+1. 대표님 승인 시 `scripts/emdash04_migrate.py:303`의 UA를 브라우저형으로 교체하고, PAT 포함 GET 1회 + 소량 POST 재발행 실측 후 커밋·배포(본 점검에서는 미실시).
+2. 주간 랭킹 본문 3,000자 미달은 `openrouter_weekly_ranking.py`의 사실 보강 로직 검토(별도 작업).
+3. 내일 08:30 eval-auto 틱과 10:00 free-models 페이지 갱신 결과 확인, 필요 시 `launchctl kickstart -k gui/501/kr.aikorea24.free-model-eval-auto` 1회.
+4. 보류 3건(11-29 2건·11-30 1건)의 재게이트 여부 결정.
+
+---
+
+## 2026-11-29 AIK24-FREE-PIPE-01 일일 실행 — 수집 26건 / 실패 프로바이더 0 / added 0 · removed 0 · changed 0 / 리스트 페이지 실패 https://emdash.aikorea24.kr/posts/free-models / 평가·발행 SKIP (AIK24-PIPE-01 자동 평가 비활성 — 수동 평가로 전환) / 심층 리뷰 2건 (리스트 카드 링크 2건)
+
+## 2026-11-28 AIK24-FREE-PIPE-01 일일 실행 — 수집 26건 / 실패 프로바이더 0 / added 0 · removed 2 · changed 0 / 리스트 페이지 갱신 https://emdash.aikorea24.kr/posts/free-models / 평가·발행 SKIP (AIK24-PIPE-01 자동 평가 비활성 — 수동 평가로 전환) / 심층 리뷰 2건 (리스트 카드 링크 2건)
+
+## 2026-11-27 AIK24-FREE-PIPE-01 일일 실행 — 수집 28건 / 실패 프로바이더 0 / added 0 · removed 0 · changed 0 / 리스트 페이지 갱신 https://emdash.aikorea24.kr/posts/free-models / 평가·발행 SKIP (AIK24-PIPE-01 자동 평가 비활성 — 수동 평가로 전환) / 심층 리뷰 2건 (리스트 카드 링크 2건)
+
+## 2026-11-26 AIK24-FREE-PIPE-01 일일 실행 — 수집 28건 / 실패 프로바이더 0 / added 0 · removed 0 · changed 0 / 리스트 페이지 갱신 https://emdash.aikorea24.kr/posts/free-models / 평가·발행 SKIP (AIK24-PIPE-01 자동 평가 비활성 — 수동 평가로 전환) / 심층 리뷰 2건 (리스트 카드 링크 2건)
+
+## 2026-11-25 AIK24-FREE-PIPE-01 일일 실행 — 수집 28건 / 실패 프로바이더 0 / added 0 · removed 2 · changed 0 / 리스트 페이지 갱신 https://emdash.aikorea24.kr/posts/free-models / 평가·발행 SKIP (AIK24-PIPE-01 자동 평가 비활성 — 수동 평가로 전환) / 심층 리뷰 2건 (리스트 카드 링크 2건)
+
 ## 2026-11-25 08:56 — AIK24-TOOLS-NOTIFY-DEDUP-01 push·배포 완료 (대표님 승인)
 
 - 한 일: 중복 알림 방지 수정(dcee60d7) + 기록(fef9716f)을 `git push origin main`(`a4568f35..fef9716f`) 후 `npm run deploy` 배포. Version ID `1b3da290-f04c-4254-81b1-62b5e24df277`.
