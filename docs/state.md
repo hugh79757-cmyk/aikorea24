@@ -1,3 +1,42 @@
+## 2026-11-30 13:01 KST — AIK24-OR-WEEKLY-HARDEN-01 주간 랭킹 영구 안정화 (분량 하한·실패 알림·회귀 테스트)
+
+한 일: "매주 원하는 글이 없다"는 재발 원인 3층(데이터 의존 분량 변동 / EmDash UA 403 / 실패 무알림)의 잔여 2개를 영구 조치했다. 이번 주 글은 이미 발행돼 있으며, 이번 작업은 이후 주차의 재발 방지다.
+
+### [PRODUCTION CODE]
+- `scripts/openrouter_weekly_ranking.py` `build_markdown()` — 사실 절 추가(additive). ① 모델별 정확 토큰 수 표(반올림 없는 원본값 10행) ② 상위 10개 신규 진입/이탈 개수 ③ 상위 10개 합계의 전주 대비 변화. 값은 집계 JSON에서 계산하며 추측·수사적 반복 없음.
+- 동일 파일 `_alert_failure()` 신설 + 3개 실패 경로 호출(게이트 미달 exit 3 / 초안 생성 실패 exit 2 / 발행 실패 exit 2). 저장소 공통 `pipeline.infra.telegram.send_telegram` 재사용, `html.escape`로 HTML 모드 안전 처리, import·전송 실패는 try/except로 주 흐름 비차단. 메시지에 날짜·제목·게이트 사유(최대 3건)만 포함, 시크릿 값 없음.
+
+### [TEST CODE] 신규 `tests/test_openrouter_weekly_gate.py` 12건
+- 과거 5개 주차 JSON으로 `build_markdown` → `repair_markdown` → `screen_extended(verify_links=False, is_eval=True)` 검증(10건), 정확 토큰 표·마무리 절 존재(5건 중 parametrize), 공통 헬퍼 사용/전송 실패 무시(2건). 링크 생존은 실행 시점 의존이라 테스트에서는 끔.
+
+### 결과 (검증 근거)
+- [검증됨] 과거 5주차 전부 게이트 통과, issue 0. 본문 길이: 10-25 **3,051자**, 11-01 3,862자, 11-08 3,877자, 11-15 **3,720자**(기존 2,891자+보강 전 2,965자 → +755), 11-22 3,839자. `verify_links=True`로도 동일하게 0건.
+- [검증됨] 신규 테스트 12 passed. 확장 `-k "emdash or openrouter or weekly"` = 75 passed / 1,151 deselected(75 = 기준선 63 + 신규 12). 기존 테스트 코드 수정 0건.
+- [검증됨] 텔레그램 실제 전송은 테스트에서 차단됨(`tests/conftest.py:247-251` autouse가 키를 빈 값으로 덮어씀) + monkeypatch spy로 호출 인자 확인. 키 값은 출력·기록하지 않음.
+
+### [부분검증]
+- 실제 텔레그램 도착은 미실측(실제 발송 회피). 헬퍼가 키 없을 때 조용히 False를 반환하는 기존 동작과 monkeypatch 테스트로 호출 경로만 확인.
+- 10-25 주차는 전주 JSON이 없어 3,051자로 여유가 51자뿐이다. 현재 스케줄은 이미 2주차 이상 누적돼 실운영상 문제 없음.
+
+### [검증불가]
+- Cloudflare WAF 규칙 변경 시점(UA 차단 시작일) 미확인 — 이전 항목과 동일, 복구 계획: WAF 이벤트 로그 대조.
+
+잔존 위험:
+1. `emdash13_repair.py:40`·`emdash02_urlmap.py:46`·`emdash08_schema.py:38`·`emdash02_measure.py:82`에 curl UA 잔존 — 해당 진입점은 여전히 403 가능.
+2. `api()`는 403 미재시도, `get_post()` 실패를 "없음"으로 처리 — 장애 재발 시 중복 글 위험.
+3. 이미 발행된 11-22~28 글은 보강 전 본문(3,068자)으로 라이브에 있음(이번 작업에서 재게시하지 않음).
+4. 텔레그램 키가 비어 있으면 알림이 조용히 스킵된다 — 발송 실패가 다시 보이지 않을 수 있음.
+5. `git push` 미실시(승인 대기).
+
+다음 행동:
+1. 다음 일요일(12-06) 09:00 로그에서 `게이트: 통과 → ✅ 발행 완료` 확인, 실패 시 텔레그램 수신 여부 확인.
+2. curl UA 잔존 4개 스크립트 패치 여부 결정(별도 지시).
+3. 대표님 승인 시 git push.
+
+---
+
+## 2026-11-30 AIK24-FREE-PIPE-01 일일 실행 — 수집 26건 / 실패 프로바이더 0 / added 0 · removed 0 · changed 0 / 리스트 페이지 갱신 https://emdash.aikorea24.kr/posts/free-models / 평가·발행 SKIP (AIK24-PIPE-01 자동 평가 비활성 — 수동 평가로 전환) / 심층 리뷰 2건 (리스트 카드 링크 2건)
+
 ## 2026-11-30 11:48 KST — AIK24-OR-WEEKLY-FIX-01 일요일 주간 리포트 발행 장애 수정·재발행
 
 한 일: 11-29(일) `kr.aikorea24.openrouter-weekly`가 `게이트 미달(본문 2,892자<3,000)`과 `EmDash draft create http=403`으로 발행하지 못한 두 오류를 수정하고 11-22~28 주차 글을 재발행했다. 수정 파일은 2개뿐이며 다른 세션 WIP는 건드리지 않았다.

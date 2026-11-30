@@ -14,6 +14,7 @@ Top 10 모델을 추출하고, EmDash CMS 에 글을 쓴 뒤 **품질 게이트�
   python3 scripts/openrouter_weekly_ranking.py --no-publish          # 초안까지만(자동 발행 끔)
 """
 import argparse
+import html
 import json
 import os
 import sys
@@ -46,6 +47,20 @@ def load_env_common():
 
 
 load_env_common()
+
+
+def _alert_failure(message):
+    """실패 알림 — import/전송 실패가 주 흐름을 종료시키지 않는다.
+
+    텔레그램은 저장소 공통 헬퍼(pipeline.infra.telegram)를 재사용한다.
+    키가 없으면 헬퍼가 조용히 False 를 반환한다(값은 로그에 남기지 않는다).
+    """
+    try:
+        from pipeline.infra.telegram import send_telegram
+        send_telegram(message)
+    except Exception as exc:  # noqa: BLE001 — 알림은 경보일 뿐이다
+        print("  ⚠️ 텔레그램 알림 실패(무시): %s" % type(exc).__name__)
+
 
 # emdash04_migrate 는 PyYAML 을 요구하며, 시스템 python 에는 없다.
 # 어떤 인터프리터로 실행되든 .venv 로 재실행한다 (launchd plist 도 .venv 를 쓴다).
@@ -323,6 +338,13 @@ def build_markdown(week_start, week_end, top10, n_models, as_of, prev=None):
 
         L.append("## 이번 주에 달라진 것")
         L.append("")
+        now_names = {r["model_permaslug"] for r in top10}
+        L.append("이번 주 상위 10개에는 신규 진입 %d개, 이탈 %d개가 있습니다."
+                 % (len(entrants), len(set(prev_rank) - now_names)))
+        prev_sum = sum(prev_tok.values()) or 1
+        L.append("상위 10개 모델의 토큰 합계는 지난주 %.1f조 개에서 이번 주 %.1f조 개로 변했습니다."
+                 % (prev_sum / 1e12, top_sum / 1e12))
+        L.append("")
         if entrants:
             L.append("- **새로 들어온 모델**: " + ", ".join(
                 "%s (%d위)" % (r["model_permaslug"], r["rank"]) for r in entrants))
@@ -360,6 +382,16 @@ def build_markdown(week_start, week_end, top10, n_models, as_of, prev=None):
         L.append("")
         L.append("무료로 쓸 수 있는 모델은 따로 정리해 두었습니다. "
                  "[무료 모델 목록](%s)에서 실제 호출로 검증한 목록을 볼 수 있습니다." % FREE_MODELS_URL)
+    L.append("")
+
+    # ── 정확한 토큰 수(반올림 없는 원본 집계값) — 데이터가 조용한 주에도 사실로 분량을 확보한다
+    L.append("## 이번 주 모델별 정확 토큰 수")
+    L.append("")
+    L.append("| 순위 | 모델 | 7일 토큰(정확) |")
+    L.append("|---|---|---|")
+    for r in top10:
+        L.append("| %d | %s | %s |"
+                 % (r["rank"], r["model_permaslug"], format(r["total_tokens"], ",")))
     L.append("")
 
     # ── 읽는 법
@@ -487,6 +519,8 @@ def main():
     url = create_draft_post(title, repaired, excerpt=excerpt, featured_image=thumb)
     if not url:
         print("\n❌ EmDash draft 생성 실패")
+        _alert_failure("❌ [OR-WEEKLY] EmDash 초안 생성 실패 (exit 2) — %s ~ %s · %s"
+                       % (week_start, week_end, html.escape(title)))
         sys.exit(2)
     print("\n📝 EmDash draft 생성: %s" % url)
 
@@ -495,6 +529,9 @@ def main():
         return
     if issues:
         print("⛔️ 게이트 미달 — 발행하지 않습니다(초안 유지). 사유를 확인하세요.")
+        _alert_failure("⛔ [OR-WEEKLY] 품질 게이트 미달 %d건 — 초안 유지/미발행 (exit 3) · %s ~ %s · %s"
+                       % (len(issues), week_start, week_end,
+                          html.escape(" / ".join(str(x) for x in issues[:3]))))
         sys.exit(3)
 
     pub = publish_by_slug(url)
@@ -502,6 +539,8 @@ def main():
         print("✅ 발행 완료: %s" % pub)
     else:
         print("❌ 발행 실패 — 초안으로 남깁니다")
+        _alert_failure("❌ [OR-WEEKLY] EmDash 발행 실패 — 초안 유지 (exit 2) · %s ~ %s · %s"
+                       % (week_start, week_end, html.escape(title)))
         sys.exit(2)
 
 
