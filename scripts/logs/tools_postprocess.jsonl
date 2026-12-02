@@ -1073,3 +1073,10 @@
 {"ts": "2026-12-01 07:30:13", "slug": "morse", "step": "enrich", "result": "done", "detail": "+3,050자 (시도 1)", "dry_run": false}
 {"ts": "2026-12-01 07:30:19", "slug": "morse", "step": "thumb", "result": "done", "detail": "✅ morse 15KB", "dry_run": false}
 {"ts": "2026-12-01 07:30:23", "slug": "dots-by-openai", "step": "thumb", "result": "fail", "detail": "❌ dots-by-openai BLANK(SMALL_1764B) | NO_OG_IMAGE | NO_OG_IMAGE | ❌ dots-by-openai NO_OG_IMAGE", "dry_run": false}
+{"ts": "2026-12-02 07:30:17", "slug": "guruowl", "step": "enrich", "result": "done", "detail": "+3,175자 (시도 2)", "dry_run": false}
+{"ts": "2026-12-02 07:30:27", "slug": "guruowl", "step": "thumb", "result": "done", "detail": "✅ guruowl 17KB", "dry_run": false}
+{"ts": "2026-12-02 07:30:37", "slug": "livebridge", "step": "enrich", "result": "done", "detail": "+2,804자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-02 07:30:42", "slug": "livebridge", "step": "thumb", "result": "done", "detail": "✅ livebridge 23KB", "dry_run": false}
+{"ts": "2026-12-02 07:30:47", "slug": "ai-2", "step": "enrich", "result": "done", "detail": "+2,414자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-02 07:30:55", "slug": "cookai", "step": "enrich", "result": "done", "detail": "+2,832자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-02 07:31:03", "slug": "crm", "step": "enrich", "result": "done", "detail": "+2,906자 (시도 1)", "dry_run": false}
