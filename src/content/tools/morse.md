@@ -12,7 +12,7 @@ tasks: []
 order: -1
 featured: false
 updated: "2026-11-30"
-priceModel: "사용량 기반"
+priceModel: "유료"
 image: "/images/tools/morse.webp"
 ---
 

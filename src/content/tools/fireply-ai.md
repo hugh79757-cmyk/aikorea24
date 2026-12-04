@@ -1,8 +1,8 @@
 ---
 name: "Fireply AI"
-description: "Grow your X audience with AI replies in your voice. Fireply finds relevant conversations and replies for you. Try 40 replies free, no card."
+description: "Grow your X audience with replies in your voice. Fireply finds relevant conversations and replies for you. Try 40 replies free, no card."
 category: "업무·생산성"
-price: "40 free replies, no card; paid from $69/mo"
+price: "40 free replies, no card; $69/$99/$129 per month (20/35/50 replies a day), 20% off annual billing"
 koreanSupport: false
 difficulty: "중급"
 url: "https://fireply.ai"
@@ -11,7 +11,7 @@ tags: ["AI", "X", "Twitter", "replies", "social media"]
 tasks: []
 order: -1
 featured: false
-updated: "2026-10-30"
+updated: "2026-12-03"
 priceModel: "Freemium"
 image: "/images/tools/fireply-ai.webp"
 ---
@@ -42,7 +42,7 @@ Fireply is an AI reply agent for X (Twitter). It learns your voice from your pos
 
 - **무료로 쓸 수 있는 범위**: 신용카드 등록 없이 총 40개의 무료 답변을 먼저 체험해 볼 수 있습니다. 가볍게 기능을 테스트하고 내 X 계정과의 궁합을 확인하기에 충분한 수량입니다.
 
-- **유료 플랜** (월 69달러 (약 9만 원 상당, 정확한 원화 금액은 공식 요금 페이지 확인 필요)): 더 많은 자동 답변 수량과 고급 타겟팅 기능이 포함되어 본격적인 X 마케팅과 도달 범위 확장을 지원합니다.
+- **유료 플랜**: Growth 월 69달러(하루 20회·월 600회), Advanced 월 99달러(하루 35회·월 1,050회), Scale 월 129달러(하루 50회·월 1,500회)이며, 연간 결제 시 20% 할인됩니다. 더 많은 자동 답변 수량과 고급 타겟팅 기능이 포함되어 본격적인 X 마케팅과 도달 범위 확장을 지원합니다.
 
 **환불과 해지**: 환불 및 구독 해지 조건에 대한 상세한 규정은 공식 웹사이트의 요금 정책 페이지로 직접 확인해야 합니다.
 
@@ -91,3 +91,7 @@ Fireply AI는 기본적으로 영문 기반 X 마케팅에 특화되어 있습�
 - **저작권/상업적 이용**: AI가 자동으로 생성하고 게시한 답변의 내용에 대한 책임은 전적으로 사용자에게 있습니다. 브랜드 이미지를 해치는 부적절한 답변이 달리지는 않는지 주기적으로 확인하는 것이 안전합니다.
 - **요금/한도**: 무료 체험 40회 소진 이후 자동으로 유료 결제로 이어지는지 사전에 확인해야 합니다. 정확한 요금제 정책과 월별 한도 변동 사항은 공식 홈페이지의 요금 안내 페이지에서 점검이 필요합니다.
 - **계정 관리**: 지나치게 기계적인 자동 답변이나 스팸성 댓글로 인식될 경우 X 플랫폼 정책에 따라 제재를 받을 수 있습니다. 자연스러운 대화 설정과 적정한 빈도 유지가 중요합니다.
+
+## 문의
+
+Fireply AI 관련 문의: david@fireply.ai
