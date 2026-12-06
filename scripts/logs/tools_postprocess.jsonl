@@ -1082,3 +1082,4 @@
 {"ts": "2026-12-02 07:31:03", "slug": "crm", "step": "enrich", "result": "done", "detail": "+2,906자 (시도 1)", "dry_run": false}
 {"ts": "2026-12-03 07:30:15", "slug": "lium-ai", "step": "thumb", "result": "fail", "detail": "❌ lium-ai BLANK(SMALL_818B) | NO_OG_IMAGE | NO_OG_IMAGE | ❌ lium-ai NO_OG_IMAGE", "dry_run": false}
 {"ts": "2026-12-03 07:30:19", "slug": "mozaik", "step": "thumb", "result": "fail", "detail": "❌ mozaik BOT_CHALLENGE | NO_OG_IMAGE | NO_OG_IMAGE | ❌ mozaik NO_OG_IMAGE", "dry_run": false}
+{"ts": "2026-12-06 07:30:09", "slug": "airbrush-studio", "step": "thumb", "result": "fail", "detail": "❌ airbrush-studio BOT_CHALLENGE | NO_OG_IMAGE | NO_OG_IMAGE | ❌ airbrush-studio NO_OG_IMAGE", "dry_run": false}
