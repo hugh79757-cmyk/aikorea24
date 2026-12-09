@@ -1087,3 +1087,5 @@
 {"ts": "2026-12-07 07:30:17", "slug": "ai-3", "step": "thumb", "result": "done", "detail": "✅ ai-3 21KB", "dry_run": false}
 {"ts": "2026-12-07 07:30:24", "slug": "ai-fundosai", "step": "enrich", "result": "done", "detail": "+3,488자 (시도 1)", "dry_run": false}
 {"ts": "2026-12-07 07:30:27", "slug": "ai-fundosai", "step": "thumb", "result": "done", "detail": "✅ ai-fundosai 18KB", "dry_run": false}
+{"ts": "2026-12-09 07:30:11", "slug": "roamovie", "step": "enrich", "result": "done", "detail": "+2,885자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-09 07:30:16", "slug": "dots-by-openai", "step": "thumb", "result": "fail", "detail": "❌ dots-by-openai BLANK(SMALL_1770B) | NO_OG_IMAGE | NO_OG_IMAGE | ❌ dots-by-openai NO_OG_IMAGE", "dry_run": false}
