@@ -12,6 +12,7 @@ featured: false
 order: 100
 tasks: ["업무-자동화", "일정-관리", "이메일-작성"]
 updated: "2026-10-02"
+image: "/images/tools/dots-by-openai.webp"
 ---
 
 ## 한줄 요약
