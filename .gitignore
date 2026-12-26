@@ -65,6 +65,8 @@ config/pexels_used_ids.json
 scripts/threads/posted.json
 scripts/threads/logs/
 failed_crawls.json
+# AIK24-EMAIL-03: 뉴스레터 도구 발송 기록 원자적 쓰기 임시 파일 (기록 본체는 추적·시드 포함)
+scripts/logs/newsletter_tools_sent.json.tmp
 
 # Blog thumbnail images — deployed via `wrangler pages deploy` (local build), not committed to git
 public/images/

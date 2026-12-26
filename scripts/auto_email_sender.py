@@ -92,9 +92,63 @@ def get_briefing_items(briefing_id):
     )
 
 
+# AIK24-EMAIL-03: 뉴스레터 "오늘의 신규 AI 도구" 중복 발송 방지 —
+# 한 번 실어 보낸 도구(slug)를 기록하고 다음 호부터 제외한다.
+# D1 의 updated_at 최신순만 보기 때문에 도구 데이터가 그대로면 같은 6건이 매일 반복되던 문제
+# (2026-12-23~26 4회 연속 동일 6종). 상태 파일은 scripts/logs/ 규칙을 따르며
+# 발송 성공(HTTP 200/201) 후에만 갱신한다.
+# 시드 94종 = 2026-10-12~12-26 뉴스레터 68호 '오늘의 신규 AI 도구' 섹션에 실제로 실린
+# 도구 중 현재 md 에 남아 있는 slug 전부(12-23~26 4회 발송 6종 포함). 6종만 시드하면
+# 다음 호에 12-16~21 발송분(RenderLion·원더브릭스·NOVIARO 등)이 또 나가므로 전체 이력으로 채웠다.
+STATE_PATH = Path(__file__).resolve().parent / "logs" / "newsletter_tools_sent.json"
+
+
+def _tool_key(tool):
+    """발송 이력 키 — 도구 상세 URL(/tools/<slug>/)의 기준이자 md·제출본 양쪽에서
+    중복이 없는 식별자인 slug 를 쓴다 (submit.ts 가 md/D1 과 겹치면 -2 를 붙여 발급).
+    slug 가 비어 있는 레거시 행만 소문자·공백 정규화한 name 으로 대체한다."""
+    slug = str(tool.get("slug") or "").strip().lower()
+    if slug:
+        return slug
+    return re.sub(r"\s+", " ", str(tool.get("name") or "").strip().lower())
+
+
+def _load_sent(state_path=None):
+    """발송 완료 도구 키 집합. 파일이 없거나 깨져 있으면 빈 집합으로 보고
+    (발송을 막지 않는다) 경고만 남긴다."""
+    path = Path(state_path) if state_path else STATE_PATH
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            return {str(k).strip().lower() for k, v in data.items() if v and str(k).strip()}
+        print(f"  ⚠ 발송 기록 형식 이상({path.name}) — 빈 기록으로 진행")
+    except FileNotFoundError:
+        pass
+    except Exception as e:
+        print(f"  ⚠ 발송 기록 읽기 실패({path.name}): {e} — 빈 기록으로 진행")
+    return set()
+
+
+def _mark_sent(slugs, state_path=None):
+    """발송 성공한 도구 키를 상태 파일에 추가 저장한다 (UTF-8, 원자적 교체)."""
+    keys = {str(s).strip().lower() for s in slugs if s and str(s).strip()}
+    if not keys:
+        return
+    path = Path(state_path) if state_path else STATE_PATH
+    sent = _load_sent(path) | keys
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({k: True for k in sorted(sent)}, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
 def get_tools():
     """D1에서 AI 도구 목록 조회 (최신 6개) — md 동기화본(tools) + 사용자 등록본(tool_submissions published) 합산.
-    같은 이름이 양쪽에 있으면 사용자 등록본을 우선한다 (AIK24-EMAIL-02)."""
+    같은 이름이 양쪽에 있으면 사용자 등록본을 우선한다 (AIK24-EMAIL-02).
+    이미 뉴스레터로 발송한 도구(slug)는 제외한다 (AIK24-EMAIL-03)."""
     rows = _d1_query(
         "SELECT name, slug, tagline, category, price, korean_support, difficulty, updated_at, prio FROM ("
         "SELECT name, slug, tagline, category, price, korean_support, difficulty, updated_at, 1 AS prio "
@@ -112,7 +166,9 @@ def get_tools():
         cur = best.get(r["name"])
         if cur is None or r["prio"] > cur["prio"]:
             best[r["name"]] = r
-    ranked = sorted(best.values(), key=lambda r: r["updated_at"], reverse=True)
+    sent = _load_sent()
+    fresh = [r for r in best.values() if _tool_key(r) not in sent]
+    ranked = sorted(fresh, key=lambda r: r.get("updated_at") or "", reverse=True)
     return [
         {k: v for k, v in r.items() if k != "prio"} for r in ranked[:6]
     ]
@@ -155,8 +211,9 @@ def clean_comment_for_display(comment):
     return re.sub(r"\n{3,}", "\n\n", "\n".join(kept)).strip()
 
 
-def generate_email_html(briefing, items):
-    """이메일 HTML 생성 — 브리핑 기사 + AI 도구 추천"""
+def generate_email_html(briefing, items, tools=None):
+    """이메일 HTML 생성 — 브리핑 기사 + AI 도구 추천
+    tools 를 넘기면 그 목록을 그대로 쓰고, None 이면 get_tools() 로 조회한다."""
     today = datetime.now().strftime("%Y-%m-%d")
     date = briefing.get("date", "")
     intro = briefing.get("intro", "")
@@ -230,7 +287,8 @@ def generate_email_html(briefing, items):
         </tr>"""
 
     # Tools
-    tools = get_tools()
+    if tools is None:
+        tools = get_tools()
     tools_html = ""
     if tools:
         tool_rows = []
@@ -400,7 +458,9 @@ def send_email_via_brevo(briefing, items):
         print("❌ BREVO_API_KEY not set")
         return False
 
-    html = generate_email_html(briefing, items)
+    # 발송할 도구 목록은 미리 뽑아 둔다 — 발송 성공 후 이 목록만 발송 기록에 남긴다.
+    tools = get_tools()
+    html = generate_email_html(briefing, items, tools)
 
     import requests
 
@@ -447,6 +507,10 @@ def send_email_via_brevo(briefing, items):
         return False
 
     print(f"  ✅ 발송 성공 (HTTP {resp.status_code})")
+    try:
+        _mark_sent([_tool_key(t) for t in tools])
+    except Exception as e:
+        print(f"  ⚠ 발송 기록 저장 실패: {e} — 다음 호에 같은 도구가 다시 나올 수 있음")
     if resp.status_code == 201:
         try:
             msg_id = resp.json().get("messageId", "")
