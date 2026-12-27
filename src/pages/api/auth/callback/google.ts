@@ -44,6 +44,10 @@ export const GET: APIRoute = async ({ request, redirect, cookies, locals }) => {
 
   const db = env.DB;
   if (db) {
+    // AIK24-AVATAR-01: 기존 회원 행은 INSERT OR IGNORE 로 건드리지 않는다.
+    // 운영자가 users.avatar 를 NULL 로 지운 회원에게 Google 프로필 사진이
+    // 다음 로그인에서 다시 저장되지 않도록, 이 INSERT 를 avatar 를 덮어쓰는
+    // UPSERT/UPDATE 로 바꾸지 말 것.
     await db.prepare(
       `INSERT OR IGNORE INTO users (google_id, email, name, avatar) VALUES (?, ?, ?, ?)`
     ).bind(user.id, user.email, user.name, user.picture).run();

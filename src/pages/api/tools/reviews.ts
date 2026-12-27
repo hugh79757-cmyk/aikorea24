@@ -12,8 +12,12 @@ export const GET: APIRoute = async ({ request, locals }) => {
   if (!toolIndex) return new Response(JSON.stringify({ reviews: [], avgRating: 0 }), { status: 200 });
 
   try {
+    // AIK24-AVATAR-01: 로그인 없이 호출 가능한 공개 엔드포인트다.
+    // 프로필 사진(avatar)과 작성자 이메일(author_email)은 응답에 싣지 않는다.
+    // p.* 를 쓰면 posts.author_email·preview_content 같은 비공개 컬럼까지 함께 나간다.
     const reviewResult = await db.prepare(`
-      SELECT p.*, u.name as author, u.avatar
+      SELECT p.id, p.user_id, p.tool_id, p.title, p.content, p.category, p.rating, p.created_at, p.updated_at,
+        u.name as author
       FROM posts p
       JOIN users u ON p.user_id = u.id
       WHERE p.tool_id = ? AND p.category = 'review'
