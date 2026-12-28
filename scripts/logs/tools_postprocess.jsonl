@@ -1115,3 +1115,24 @@
 {"ts": "2026-12-23 07:30:48", "slug": "airbrush-studio", "step": "thumb", "result": "fail", "detail": "❌ airbrush-studio BOT_CHALLENGE | NO_OG_IMAGE | NO_OG_IMAGE | ❌ airbrush-studio NO_OG_IMAGE", "dry_run": false}
 {"ts": "2026-12-27 07:30:15", "slug": "lium-ai", "step": "thumb", "result": "fail", "detail": "❌ lium-ai BLANK(SMALL_818B) | NO_OG_IMAGE | NO_OG_IMAGE | ❌ lium-ai NO_OG_IMAGE", "dry_run": false}
 {"ts": "2026-12-27 07:30:18", "slug": "mozaik", "step": "thumb", "result": "fail", "detail": "❌ mozaik BOT_CHALLENGE | NO_OG_IMAGE | NO_OG_IMAGE | ❌ mozaik NO_OG_IMAGE", "dry_run": false}
+{"ts": "2026-12-28 07:30:17", "slug": "apidly-cloud", "step": "enrich", "result": "done", "detail": "+3,266자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-28 07:30:21", "slug": "apidly-cloud", "step": "thumb", "result": "done", "detail": "✅ apidly-cloud 23KB", "dry_run": false}
+{"ts": "2026-12-28 07:30:36", "slug": "easy-tts", "step": "enrich", "result": "done", "detail": "+3,208자 (시도 2)", "dry_run": false}
+{"ts": "2026-12-28 07:30:39", "slug": "easy-tts", "step": "thumb", "result": "done", "detail": "✅ easy-tts 22KB", "dry_run": false}
+{"ts": "2026-12-28 07:30:54", "slug": "nvcl-ai", "step": "enrich", "result": "done", "detail": "+2,934자 (시도 2)", "dry_run": false}
+{"ts": "2026-12-28 07:30:57", "slug": "nvcl-ai", "step": "thumb", "result": "done", "detail": "✅ nvcl-ai 27KB", "dry_run": false}
+{"ts": "2026-12-28 07:31:05", "slug": "restore-old-photos-retrocap", "step": "enrich", "result": "done", "detail": "+3,395자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-28 07:31:09", "slug": "restore-old-photos-retrocap", "step": "thumb", "result": "done", "detail": "✅ restore-old-photos-retrocap 31KB", "dry_run": false}
+{"ts": "2026-12-28 07:31:18", "slug": "tiny-stt", "step": "enrich", "result": "done", "detail": "+2,997자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-28 07:31:21", "slug": "tiny-stt", "step": "thumb", "result": "done", "detail": "✅ tiny-stt 17KB", "dry_run": false}
+{"ts": "2026-12-28 07:31:39", "slug": "travel-pick", "step": "enrich", "result": "done", "detail": "+2,952자 (시도 2)", "dry_run": false}
+{"ts": "2026-12-28 07:31:43", "slug": "travel-pick", "step": "thumb", "result": "done", "detail": "✅ travel-pick 19KB", "dry_run": false}
+{"ts": "2026-12-28 07:31:54", "slug": "agent-environment-packs-by-interoperia", "step": "enrich", "result": "done", "detail": "+3,447자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-28 07:32:01", "slug": "ai-archive-by-interoperia", "step": "enrich", "result": "done", "detail": "+3,147자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-28 07:32:12", "slug": "ai-cost-reconciliation-personal-by-interoperia", "step": "enrich", "result": "done", "detail": "+3,381자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-28 07:32:23", "slug": "ai-table-desk-by-interoperia", "step": "enrich", "result": "done", "detail": "+3,370자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-28 07:32:32", "slug": "business-profiles-for-mcp-personal-by-interoperia", "step": "enrich", "result": "done", "detail": "+3,030자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-28 07:32:50", "slug": "client-commitment-review-solo-by-interoperia", "step": "enrich", "result": "done", "detail": "+2,946자 (시도 2)", "dry_run": false}
+{"ts": "2026-12-28 07:32:59", "slug": "ideainnov-platform-5", "step": "enrich", "result": "done", "detail": "+3,387자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-28 07:33:09", "slug": "jobbit", "step": "enrich", "result": "done", "detail": "+2,854자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-28 07:33:16", "slug": "knowledge-freshness-single-by-interoperia", "step": "enrich", "result": "done", "detail": "+2,828자 (시도 1)", "dry_run": false}
