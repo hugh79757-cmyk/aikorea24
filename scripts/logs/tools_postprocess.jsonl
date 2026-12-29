@@ -1136,3 +1136,17 @@
 {"ts": "2026-12-28 07:32:59", "slug": "ideainnov-platform-5", "step": "enrich", "result": "done", "detail": "+3,387자 (시도 1)", "dry_run": false}
 {"ts": "2026-12-28 07:33:09", "slug": "jobbit", "step": "enrich", "result": "done", "detail": "+2,854자 (시도 1)", "dry_run": false}
 {"ts": "2026-12-28 07:33:16", "slug": "knowledge-freshness-single-by-interoperia", "step": "enrich", "result": "done", "detail": "+2,828자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-29 07:30:13", "slug": "agent-environment-packs-by-interoperia", "step": "enrich", "result": "done", "detail": "+3,133자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-29 07:30:23", "slug": "ai-archive-by-interoperia", "step": "enrich", "result": "done", "detail": "+2,905자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-29 07:30:36", "slug": "ai-cost-reconciliation-personal-by-interoperia", "step": "enrich", "result": "done", "detail": "+3,111자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-29 07:30:48", "slug": "ai-table-desk-by-interoperia", "step": "enrich", "result": "done", "detail": "+3,324자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-29 07:30:59", "slug": "business-profiles-for-mcp-personal-by-interoperia", "step": "enrich", "result": "done", "detail": "+3,060자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-29 07:31:10", "slug": "client-commitment-review-solo-by-interoperia", "step": "enrich", "result": "done", "detail": "+2,847자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-29 07:31:17", "slug": "knowledge-freshness-single-by-interoperia", "step": "enrich", "result": "done", "detail": "+2,856자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-29 07:31:28", "slug": "mcp-connection-desk-team-by-interoperia", "step": "enrich", "result": "done", "detail": "+2,927자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-29 07:31:47", "slug": "night-run-single-by-interoperia", "step": "enrich", "result": "fail", "detail": "게이트 미통과: 게이트 미통과: JSON 파싱 실패", "dry_run": false}
+{"ts": "2026-12-29 07:31:54", "slug": "project-handoff-personal-by-interoperia", "step": "enrich", "result": "done", "detail": "+3,168자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-29 07:32:02", "slug": "support-outcome-desk-core-by-interoperia", "step": "enrich", "result": "done", "detail": "+3,118자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-29 07:32:10", "slug": "tool-1798013452937", "step": "enrich", "result": "done", "detail": "+3,045자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-29 07:32:20", "slug": "tool-1798073309286", "step": "enrich", "result": "done", "detail": "+2,981자 (시도 1)", "dry_run": false}
+{"ts": "2026-12-29 07:32:32", "slug": "voiceover-review-creator-by-interoperia", "step": "enrich", "result": "done", "detail": "+2,921자 (시도 2)", "dry_run": false}
